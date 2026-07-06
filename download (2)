@@ -1,0 +1,263 @@
+import { motion } from 'framer-motion';
+import { 
+  Calendar, 
+  Users, 
+  Scissors, 
+  TrendingUp, 
+  TrendingDown,
+  Clock,
+  ArrowLeft
+} from 'lucide-react';
+import Card from '../../components/ui/Card';
+import AppointmentsChart from '../../components/charts/AppointmentsChart';
+import ServicesChart from '../../components/charts/ServicesChart';
+import AttendanceChart from '../../components/charts/AttendanceChart';
+import RevenueChart from '../../components/charts/RevenueChart';
+
+// Mock data for charts
+const appointmentsData = [
+  { date: 'السبت', count: 0, revenue: 0 },
+  { date: 'الأحد', count: 0, revenue: 0 },
+  { date: 'الإثنين', count: 0, revenue: 0 },
+  { date: 'الثلاثاء', count: 0, revenue: 0 },
+  { date: 'الأربعاء', count: 0, revenue: 0 },
+  { date: 'الخميس', count: 0, revenue: 0 },
+  { date: 'الجمعة', count: 0, revenue: 0 },
+];
+
+const servicesData: any[] = [];
+
+const attendanceData = {
+  attended: 0,
+  noShow: 0,
+  cancelled: 0,
+};
+
+const revenueData = [
+  { date: 'الأسبوع 1', revenue: 0, target: 0 },
+  { date: 'الأسبوع 2', revenue: 0, target: 0 },
+  { date: 'الأسبوع 3', revenue: 0, target: 0 },
+  { date: 'الأسبوع 4', revenue: 0, target: 0 },
+];
+
+const stats = [
+  {
+    title: 'حجوزات اليوم',
+    value: '0',
+    change: '0%',
+    trend: 'up',
+    icon: Calendar,
+    color: 'bg-primary-100 text-primary-900',
+  },
+  {
+    title: 'إجمالي العملاء',
+    value: '0',
+    change: '0%',
+    trend: 'up',
+    icon: Users,
+    color: 'bg-secondary-100 text-secondary-800',
+  },
+  {
+    title: 'الخدمات النشطة',
+    value: '0',
+    change: '0',
+    trend: 'up',
+    icon: Scissors,
+    color: 'bg-accent-100 text-accent-800',
+  },
+  {
+    title: 'متوسط وقت الانتظار',
+    value: '0 دقيقة',
+    change: '0%',
+    trend: 'down',
+    icon: Clock,
+    color: 'bg-blue-100 text-blue-800',
+  },
+];
+
+const recentAppointments: any[] = [];
+
+const Dashboard: React.FC = () => {
+  return (
+    <div className="space-y-8">
+      {/* Header */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="flex flex-col md:flex-row md:items-center md:justify-between gap-4"
+      >
+        <div>
+          <h1 className="text-2xl font-bold text-primary-950">لوحة التحكم</h1>
+          <p className="text-neutral-600">نظرة عامة على أداء منشأتك</p>
+        </div>
+        <div className="flex gap-3">
+          <select className="px-4 py-2 bg-white border border-neutral-200 rounded-xl text-sm">
+            <option>آخر 7 أيام</option>
+            <option>آخر 30 يوم</option>
+            <option>هذا الشهر</option>
+            <option>الشهر الماضي</option>
+          </select>
+        </div>
+      </motion.div>
+
+      {/* Stats Grid */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.1 }}
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
+      >
+        {stats.map((stat, index) => (
+          <motion.div
+            key={index}
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: index * 0.1 }}
+          >
+            <Card className="p-6">
+              <div className="flex items-start justify-between">
+                <div>
+                  <p className="text-sm text-neutral-500 mb-1">{stat.title}</p>
+                  <p className="text-2xl font-bold text-primary-950">{stat.value}</p>
+                  <div className={`flex items-center gap-1 mt-2 text-sm ${
+                    stat.trend === 'up' ? 'text-secondary-600' : 'text-red-600'
+                  }`}>
+                    {stat.trend === 'up' ? (
+                      <TrendingUp className="w-4 h-4" />
+                    ) : (
+                      <TrendingDown className="w-4 h-4" />
+                    )}
+                    <span>{stat.change}</span>
+                    <span className="text-neutral-400">من الأسبوع الماضي</span>
+                  </div>
+                </div>
+                <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${stat.color}`}>
+                  <stat.icon className="w-6 h-6" />
+                </div>
+              </div>
+            </Card>
+          </motion.div>
+        ))}
+      </motion.div>
+
+      {/* Charts Row 1 */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2 }}
+        className="grid lg:grid-cols-2 gap-6"
+      >
+        <Card className="p-6">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h3 className="text-lg font-bold text-primary-950">الحجوزات اليومية</h3>
+              <p className="text-sm text-neutral-500">عدد الحجوزات والإيرادات خلال الأسبوع</p>
+            </div>
+          </div>
+          <AppointmentsChart data={appointmentsData} />
+        </Card>
+
+        <Card className="p-6">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h3 className="text-lg font-bold text-primary-950">أكثر الخدمات طلباً</h3>
+              <p className="text-sm text-neutral-500">الخدمات الأكثر حجزاً هذا الشهر</p>
+            </div>
+          </div>
+          <ServicesChart data={servicesData} />
+        </Card>
+      </motion.div>
+
+      {/* Charts Row 2 */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.3 }}
+        className="grid lg:grid-cols-2 gap-6"
+      >
+        <Card className="p-6">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h3 className="text-lg font-bold text-primary-950">نسبة الحضور</h3>
+              <p className="text-sm text-neutral-500">توزيع حالات المواعيد</p>
+            </div>
+          </div>
+          <AttendanceChart data={attendanceData} />
+        </Card>
+
+        <Card className="p-6">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h3 className="text-lg font-bold text-primary-950">الإيرادات</h3>
+              <p className="text-sm text-neutral-500">الإيرادات مقابل الأهداف الشهرية</p>
+            </div>
+          </div>
+          <RevenueChart data={revenueData} />
+        </Card>
+      </motion.div>
+
+      {/* Recent Appointments */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.4 }}
+      >
+        <Card className="p-6">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h3 className="text-lg font-bold text-primary-950">الحجوزات الأخيرة</h3>
+              <p className="text-sm text-neutral-500">آخر الحجوزات الواردة</p>
+            </div>
+            <a href="/admin/appointments" className="text-primary-900 hover:underline text-sm flex items-center gap-1">
+              عرض الكل
+              <ArrowLeft className="w-4 h-4" />
+            </a>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b border-neutral-200">
+                  <th className="text-right py-3 px-4 text-sm font-medium text-neutral-500">العميل</th>
+                  <th className="text-right py-3 px-4 text-sm font-medium text-neutral-500">الخدمة</th>
+                  <th className="text-right py-3 px-4 text-sm font-medium text-neutral-500">الوقت</th>
+                  <th className="text-right py-3 px-4 text-sm font-medium text-neutral-500">الحالة</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recentAppointments.map((apt) => (
+                  <tr key={apt.id} className="border-b border-neutral-100 last:border-0">
+                    <td className="py-4 px-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 bg-primary-100 rounded-full flex items-center justify-center">
+                          <span className="text-sm font-bold text-primary-900">
+                            {apt.client.charAt(0)}
+                          </span>
+                        </div>
+                        <span className="font-medium text-primary-950">{apt.client}</span>
+                      </div>
+                    </td>
+                    <td className="py-4 px-4 text-neutral-600">{apt.service}</td>
+                    <td className="py-4 px-4 text-neutral-600">{apt.time}</td>
+                    <td className="py-4 px-4">
+                      <span className={`inline-flex px-3 py-1 rounded-full text-xs font-medium ${
+                        apt.status === 'confirmed' ? 'bg-secondary-100 text-secondary-800' :
+                        apt.status === 'in-progress' ? 'bg-primary-100 text-primary-800' :
+                        'bg-accent-100 text-accent-800'
+                      }`}>
+                        {apt.status === 'confirmed' ? 'مؤكد' :
+                         apt.status === 'in-progress' ? 'قيد التنفيذ' : 'معلق'}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      </motion.div>
+    </div>
+  );
+};
+
+export default Dashboard;
